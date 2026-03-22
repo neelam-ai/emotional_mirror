@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Emotional Mirror — Personal Behavior Intelligence</title>
+  <meta name="description"
+    content="Observe your emotional patterns and behavioral transitions. A calm psychological mirror for self-awareness." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!-- =============== ONBOARDING =============== -->
+  <div id="onboarding" class="onboarding-overlay">
+    <div class="onboarding-card">
+      <div class="onboarding-glow"></div>
+      <div class="ob-step active" id="ob-step-0">
+        <div class="ob-hero-icon">🪞</div>
+        <h1 class="ob-title">Emotional Mirror</h1>
+        <p class="ob-desc">A calm psychological mirror for your mind.</p>
+        <p class="ob-subdesc">Not a productivity app. Not a coach.<br>Just an honest reflection of your patterns.</p>
+        <button class="btn-primary"
+          onclick="document.getElementById('ob-step-0').classList.remove('active'); document.getElementById('ob-step-1').classList.add('active')">Begin
+          →</button>
+      </div>
+      <div class="ob-step" id="ob-step-1">
+        <div class="ob-states-grid">
+          <div class="ob-state" style="border-color:#10b981">
+            <span class="ob-state-icon">🌱</span>
+            <span class="ob-state-name">Inner Happiness</span>
+            <span class="ob-state-desc">Learning · Creating · Flow</span>
+          </div>
+          <div class="ob-state" style="border-color:#f59e0b">
+            <span class="ob-state-icon">✨</span>
+            <span class="ob-state-name">Body Happiness</span>
+            <span class="ob-state-desc">Pleasure · Entertainment · Comfort</span>
+          </div>
+          <div class="ob-state" style="border-color:#8b5cf6">
+            <span class="ob-state-icon">🌑</span>
+            <span class="ob-state-name">Inner Sadness</span>
+            <span class="ob-state-desc">Empty · Regret · Lost</span>
+          </div>
+          <div class="ob-state" style="border-color:#6b7280">
+            <span class="ob-state-icon">😶</span>
+            <span class="ob-state-name">Body Sadness</span>
+            <span class="ob-state-desc">Bored · Restless · Drained</span>
+          </div>
+        </div>
+        <p class="ob-subdesc">You move between these states constantly. This app helps you <em>see</em> how.</p>
+        <button class="btn-primary" onclick="finishOnboarding()">Load Demo Data & Start →</button>
+        <button class="btn-ghost" onclick="skipOnboarding()">Start Fresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============== MAIN APP =============== -->
+  <div id="app" class="app-shell" style="display:none">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <span class="header-logo">🪞</span>
+        <h1 class="header-title" id="headerTitle">Emotional Mirror</h1>
+      </div>
+      <div class="header-right">
+        <button id="themeToggle" class="icon-btn" title="Toggle theme">☀️</button>
+      </div>
+    </header>
+
+    <!-- Pages Container -->
+    <main class="pages-container">
+
+      <!-- ===== HOME / QUICK LOG ===== -->
+      <section class="page active" id="page-home">
+        <div class="log-card">
+          <div class="log-progress">
+            <div class="log-prog-dot active" id="prog-0"></div>
+            <div class="log-prog-line"></div>
+            <div class="log-prog-dot" id="prog-1"></div>
+            <div class="log-prog-line"></div>
+            <div class="log-prog-dot" id="prog-2"></div>
+          </div>
+
+          <!-- Step 0: How are you feeling right now? (Nested Category) -->
+          <div class="log-step active" id="log-step-0">
+            <p class="log-question">How are you feeling right now?</p>
+
+            <div class="action-input-wrap" style="flex-direction: column; gap: 0.5rem;">
+              <input type="text" id="customEmotionInput" class="action-input"
+                placeholder="Type your feeling or select a category below..." autocomplete="off" />
+              <button class="btn-primary" onclick="submitCustomEmotion()"
+                style="width:100%; margin-top:0.5rem; display:none;" id="customEmotionBtn">Next →</button>
+            </div>
+
+            <div id="categoryGrid" class="emotion-grid" style="margin-top:1.5rem;">
+              <button class="emotion-btn inspired" onclick="showSubEmotions('IH')">
+                <span class="em-icon">🌱</span>
+                <span class="em-label">Inner Happiness</span>
+                <span class="em-sub">Meaning / Fulfillment</span>
+              </button>
+              <button class="emotion-btn pleasure" onclick="showSubEmotions('BH')">
+                <span class="em-icon">✨</span>
+                <span class="em-label">Body Pleasure</span>
+                <span class="em-sub">Stimulation</span>
+              </button>
+              <button class="emotion-btn empty" onclick="showSubEmotions('IS')">
+                <span class="em-icon">🌑</span>
+                <span class="em-label">Inner Sadness</span>
+                <span class="em-sub">Emotional Pain</span>
+              </button>
+              <button class="emotion-btn bored" onclick="showSubEmotions('BS')">
+                <span class="em-icon">😶</span>
+                <span class="em-label">Physical Discomfort</span>
+                <span class="em-sub">Body State Problems</span>
+              </button>
+            </div>
+
+            <div id="subEmotionContainer" style="display:none; margin-top:1rem;">
+              <button class="btn-back" onclick="hideSubEmotions()"
+                style="margin-bottom:1rem; padding: 0.4rem 0.8rem; background: rgba(255,255,255,0.05); border-radius: 8px;">←
+                Back to Categories</button>
+              <div id="subEmotionList" class="suggestions-row"
+                style="max-height: 240px; overflow-y: auto; justify-content: flex-start; text-align: left; padding-right: 0.5rem;">
+                <!-- Filled via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 1: Why? (Free text for NLP) -->
+          <div class="log-step" id="log-step-1">
+            <p class="log-question">Why are you feeling this way?</p>
+            <div class="current-state-hint" id="currentStateHint"></div>
+            <div class="action-input-wrap" style="flex-direction: column; gap: 0.5rem;">
+              <textarea id="whyInput" class="action-input"
+                placeholder="e.g. I was feeling lonely so I called a friend..." rows="4"
+                style="resize:none; padding-top:0.8rem; height:auto;"></textarea>
+              <button class="btn-primary" onclick="submitStep1()" style="width:100%;">Log Reflection →</button>
+            </div>
+            <button class="btn-back" onclick="showLogStep(0)">← Back</button>
+          </div>
+
+          <!-- Step 3: Confirmation + AI Reflection -->
+          <div class="log-step" id="log-step-3">
+            <div class="log-success-icon">✓</div>
+            <p class="log-success-title">Logged</p>
+            <div class="ai-reflection-box">
+              <span class="ai-reflection-label">🪞 Observer</span>
+              <p id="logReflection" class="ai-reflection-text"></p>
+            </div>
+            <div class="log-prediction-box" style="display:none">
+              <span class="log-pred-label">🔮 Pattern</span>
+              <p id="logPrediction" class="log-pred-text"></p>
+            </div>
+            <button class="btn-primary" onclick="startNewLog()">+ Log Another</button>
+            <button class="btn-ghost" onclick="showPage('timeline')">See Timeline →</button>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Recent Logs</h2>
+          <button class="btn-link" data-page="timeline">See all →</button>
+        </div>
+        <div id="recentLogs"></div>
+      </section>
+
+      <!-- ===== TIMELINE ===== -->
+      <section class="page" id="page-timeline">
+        <div class="page-intro">
+          <p class="page-intro-text">Your emotional journey through today</p>
+        </div>
+        <div id="timelineContainer"></div>
+      </section>
+
+      <!-- ===== DASHBOARD ===== -->
+      <section class="page" id="page-dashboard">
+        <div class="stat-cards">
+          <div class="stat-card" style="border-color:#10b98133">
+            <div class="sc-val" id="stat-IH" style="color:#10b981">—</div>
+            <div class="sc-label">🌱 Inspired</div>
+          </div>
+          <div class="stat-card" style="border-color:#f59e0b33">
+            <div class="sc-val" id="stat-BH" style="color:#f59e0b">—</div>
+            <div class="sc-label">✨ Pleasure</div>
+          </div>
+          <div class="stat-card" style="border-color:#8b5cf633">
+            <div class="sc-val" id="stat-IS" style="color:#8b5cf6">—</div>
+            <div class="sc-label">🌑 Empty</div>
+          </div>
+          <div class="stat-card" style="border-color:#6b728033">
+            <div class="sc-val" id="stat-BS" style="color:#6b7280">—</div>
+            <div class="sc-label">😶 Bored</div>
+          </div>
+        </div>
+        <div class="total-logs-badge">
+          <span id="totalLogsCount">0</span> total logs
+        </div>
+
+        <div class="chart-section">
+          <h3 class="chart-title">Emotional State Distribution</h3>
+          <div class="pie-wrap">
+            <canvas id="pieChart"></canvas>
+            <div class="pie-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Inspired (IH)</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Pleasure (BH)</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span>Empty (IS)</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#6b7280"></span>Bored (BS)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <h3 class="chart-title">Escape vs Growth vs Maintenance</h3>
+          <div id="evgSummary" class="evg-summary"></div>
+          <div class="chart-wrap-small"><canvas id="escapeGrowthChart"></canvas></div>
+        </div>
+
+        <div class="chart-section">
+          <h3 class="chart-title">Transition Matrix</h3>
+          <p class="chart-subtitle">How often you move between states</p>
+          <div id="matrixContainer" class="matrix-wrap"></div>
+          <div class="matrix-legend">
+            <span class="ml-item growth-bg">Growth</span>
+            <span class="ml-item escape-bg">Escape</span>
+            <span class="ml-item maintenance-bg">Maintenance</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ANALYTICS ===== -->
+      <section class="page" id="page-analytics">
+        <div class="chart-section">
+          <h3 class="chart-title">Emotional Journey</h3>
+          <p class="chart-subtitle">Your daily emotional average over 2 weeks</p>
+          <div class="chart-wrap"><canvas id="journeyChart"></canvas></div>
+        </div>
+
+        <div class="chart-section">
+          <h3 class="chart-title">Weekly Heatmap</h3>
+          <p class="chart-subtitle">Emotional states by day and time</p>
+          <div id="heatmapContainer" class="heatmap-wrap"></div>
+          <div class="heatmap-legend">
+            <span class="hl-item" style="background:#10b981">🌱 Inspired</span>
+            <span class="hl-item" style="background:#f59e0b">✨ Pleasure</span>
+            <span class="hl-item" style="background:#8b5cf6">🌑 Empty</span>
+            <span class="hl-item" style="background:#6b7280">😶 Bored</span>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <h3 class="chart-title">Behavior Pattern Network</h3>
+          <p class="chart-subtitle">How your emotions connect through actions</p>
+          <div class="network-wrap">
+            <canvas id="networkCanvas"></canvas>
+          </div>
+          <div class="network-legend">
+            <span class="nl-item" style="color:#10b981">● Growth</span>
+            <span class="nl-item" style="color:#f59e0b">● Escape</span>
+            <span class="nl-item" style="color:#8b5cf6">● Maintenance</span>
+            <span class="nl-item" style="color:#6b7280">● Neutral</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PATTERNS ===== -->
+      <section class="page" id="page-patterns">
+        <div class="section-header">
+          <h2 class="section-title">Detected Patterns</h2>
+        </div>
+        <div id="patternsList"></div>
+
+        <div class="section-header" style="margin-top:2rem">
+          <h2 class="section-title">Emotional Triggers</h2>
+        </div>
+        <div id="triggersList"></div>
+      </section>
+
+      <!-- ===== JOURNAL ===== -->
+      <section class="page" id="page-journal">
+        <div class="journal-input-card">
+          <h3 class="journal-input-title">New Reflection</h3>
+          <select id="journalPromptSelect" class="journal-prompt-select">
+            <option value="">Choose a prompt (optional)</option>
+            <option value="What triggered this emotion?">What triggered this emotion?</option>
+            <option value="What did you notice about your reaction?">What did you notice about your reaction?</option>
+            <option value="What were you avoiding?">What were you avoiding?</option>
+            <option value="What would the observer notice?">What would the observer notice?</option>
+            <option value="What emotion is beneath this emotion?">What emotion is beneath this emotion?</option>
+            <option value="What do you really want right now?">What do you really want right now?</option>
+          </select>
+          <textarea id="journalTextarea" class="journal-textarea"
+            placeholder="Write freely. This space is only for you…" rows="5"></textarea>
+          <button class="btn-primary" onclick="submitJournalEntry()">Save Reflection 🌿</button>
+        </div>
+        <div id="journalList"></div>
+      </section>
+
+      <!-- ===== WEEKLY REPORT ===== -->
+      <section class="page" id="page-report">
+        <div class="page-intro">
+          <p class="page-intro-text">Your behavioral intelligence, summarized</p>
+        </div>
+        <div id="reportContainer"></div>
+      </section>
+
+      <!-- ===== AI OBSERVER ===== -->
+      <section class="page" id="page-ai">
+        <div class="ai-header-card">
+          <div class="ai-header-icon">👁</div>
+          <h2 class="ai-header-title">The Observer</h2>
+          <p class="ai-header-desc">A neutral mirror that reflects your behavioral patterns — no judgment, no advice.
+          </p>
+        </div>
+
+        <div id="currentStatePrediction"></div>
+
+        <div class="section-header">
+          <h2 class="section-title">Pattern Observations</h2>
+        </div>
+        <div id="aiInsightsList"></div>
+
+        <div class="section-header" style="margin-top:2rem">
+          <h2 class="section-title">Behavioral Loops</h2>
+        </div>
+        <div id="aiPatternInsights"></div>
+
+        <div class="observer-state-card">
+          <h3 class="os-title">🌀 The Observer State</h3>
+          <p class="os-text">The Observer State occurs when you notice an emotional pattern <em>before</em> reacting to
+            it. Boredom appears. The mind suggests Instagram. You <em>notice</em> the pattern. That moment of
+            recognition — that pause — is the Observer State. Every log you add is a step toward this awareness.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Log</span>
+      </button>
+      <button class="nav-item" data-page="timeline">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Timeline</span>
+      </button>
+      <button class="nav-item" data-page="dashboard">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Map</span>
+      </button>
+      <button class="nav-item" data-page="analytics">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">Analytics</span>
+      </button>
+      <button class="nav-item" data-page="patterns">
+        <span class="nav-icon">🔄</span>
+        <span class="nav-label">Patterns</span>
+      </button>
+      <button class="nav-item" data-page="journal">
+        <span class="nav-icon">📝</span>
+        <span class="nav-label">Journal</span>
+      </button>
+      <button class="nav-item" data-page="report">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Report</span>
+      </button>
+      <button class="nav-item" data-page="ai">
+        <span class="nav-icon">👁</span>
+        <span class="nav-label">AI</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
